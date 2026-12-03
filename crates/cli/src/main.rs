@@ -1,4 +1,5 @@
 use std::path::PathBuf;
+use std::process::ExitCode;
 
 use anyhow::{Context, Result};
 use clap::Parser;
@@ -16,24 +17,33 @@ macro_rules! println {
     }};
 }
 
-/// Sums up a pcap or pcapng capture: protocols, top talkers, flows with
-/// TCP reassembly stats and TLS server names, and DNS queries.
+/// Sums up a pcap or pcapng capture: protocols, top talkers, flows, TLS server names and DNS.
 #[derive(Parser)]
-#[command(version)]
+#[command(name = "packet-lens", version)]
 struct Args {
+    /// Capture to read (pcap or pcapng).
     file: PathBuf,
     /// Print the whole report as JSON.
     #[arg(long)]
     json: bool,
     /// Rows to show in each list.
-    #[arg(short = 'n', long, default_value_t = 10)]
+    #[arg(short = 'n', long, value_name = "N", default_value_t = 10)]
     top: usize,
 }
 
-fn main() -> Result<()> {
-    let args = Args::parse();
+fn main() -> ExitCode {
+    match run(Args::parse()) {
+        Ok(()) => ExitCode::SUCCESS,
+        Err(e) => {
+            eprintln!("packet-lens: {e:#}");
+            ExitCode::FAILURE
+        }
+    }
+}
+
+fn run(args: Args) -> Result<()> {
     let bytes =
-        std::fs::read(&args.file).with_context(|| format!("reading {}", args.file.display()))?;
+        std::fs::read(&args.file).with_context(|| format!("can't read {}", args.file.display()))?;
     let report = packet_lens::analyse(&bytes).with_context(|| args.file.display().to_string())?;
     if args.json {
         println!("{}", serde_json::to_string_pretty(&report)?);

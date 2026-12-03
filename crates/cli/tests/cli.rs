@@ -31,7 +31,27 @@ fn json() {
 fn not_a_capture() {
     let (ok, _, err) = run(&["make.py"]);
     assert!(!ok);
-    assert!(err.contains("not a pcap or pcapng file"));
+    assert!(
+        err.starts_with("packet-lens: make.py: not a pcap or pcapng file"),
+        "{err}"
+    );
+}
+
+#[test]
+fn missing_file() {
+    let (ok, _, err) = run(&["nope.pcap"]);
+    assert!(!ok);
+    assert!(
+        err.starts_with("packet-lens: can't read nope.pcap: "),
+        "{err}"
+    );
+}
+
+#[test]
+fn version_names_the_command() {
+    let (ok, out, _) = run(&["--version"]);
+    assert!(ok);
+    assert!(out.starts_with("packet-lens 0."), "{out}");
 }
 
 #[test]
