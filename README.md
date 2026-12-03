@@ -1,4 +1,4 @@
-<p align="center"><img src="docs/banner.png" alt="Pixel art: a magnifying glass over packets on a wire shows their layers, beside a chart of top talkers" width="100%"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/varunswaika/packet-lens/main/docs/banner.png" alt="Pixel art: a magnifying glass over packets on a wire shows their layers, beside a chart of top talkers" width="100%"></p>
 
 # packet-lens
 
@@ -43,4 +43,4 @@ make check    # Rust tests, then the wasm module in node
 make lint     # rustfmt, clippy, Biome and ruff
 ```
 
-CI also compares the report with tshark on the test captures. Releases: [CHANGELOG.md](CHANGELOG.md). Status: [STATUS.md](STATUS.md). MIT licence.
+CI also compares the report with tshark on the test captures. Releases: [CHANGELOG.md](https://github.com/varunswaika/packet-lens/blob/main/CHANGELOG.md). Status: [STATUS.md](https://github.com/varunswaika/packet-lens/blob/main/STATUS.md). MIT licence.
