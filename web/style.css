@@ -184,6 +184,12 @@ td:last-child {
   padding-right: 0;
 }
 
+@media (min-width: 30.0625rem) {
+  tr.group {
+    display: none;
+  }
+}
+
 th.num,
 td.num {
   text-align: right;
@@ -199,6 +205,102 @@ td.bar {
   height: calc(3 * var(--px-u));
   background: var(--px-sunflower);
   box-shadow: 0 var(--px-u) 0 0 var(--px-frame-drop);
+}
+
+/* On a phone a wide table stacks: each row is a block, its lead cells (the
+   address, the two ends of a flow, the name looked up) on the first line, the
+   rest under them with their headings, and the bar across the foot. Nothing
+   scrolls sideways. */
+@media (max-width: 30rem) {
+  th,
+  td {
+    padding-right: var(--site-space-2);
+  }
+
+  td.bar {
+    width: auto;
+    min-width: 2.5rem;
+  }
+
+  td.layer,
+  table:has(td.layer) thead th:first-child {
+    display: none;
+  }
+
+  tr.group th {
+    padding-top: var(--site-space-2);
+    color: var(--site-color-fg);
+    font-family: var(--site-font-body);
+    font-style: italic;
+    border-bottom-width: var(--site-rule-width);
+  }
+
+  table.stack,
+  .stack tbody {
+    display: block;
+  }
+
+  .stack thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .stack tr {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--site-space-3);
+    padding: var(--site-space-2) 0;
+    border-bottom: var(--site-rule-width) solid var(--site-color-rule);
+  }
+
+  /* Ends the lead line. */
+  .stack tr::after {
+    content: "";
+    flex-basis: 100%;
+    order: 1;
+  }
+
+  .stack td {
+    padding: 0;
+    border: 0;
+    text-align: left;
+    white-space: normal;
+    order: 2;
+  }
+
+  .stack td.wrap {
+    min-width: 0;
+  }
+
+  .stack td.lead {
+    order: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .stack td.lead + td.lead::before {
+    content: "→ ";
+    color: var(--site-color-muted);
+  }
+
+  .stack td[data-label]::before {
+    content: attr(data-label) " ";
+    color: var(--site-color-muted);
+    font-family: var(--site-font-pixel);
+  }
+
+  .stack td:empty {
+    display: none;
+  }
+
+  .stack td.bar {
+    flex-basis: 100%;
+    width: auto;
+    margin-top: var(--site-space-1);
+    order: 3;
+  }
 }
 
 code {

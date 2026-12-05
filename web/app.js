@@ -71,14 +71,24 @@ function section(title, total, table, note) {
   )
 }
 
+// The layer heads its group: a column on a wide screen, a row of its own on a phone.
 function protocols(r) {
   let layer = null
   return table(
     ["Layer", "Protocol", "Packets", "Bytes", ""],
-    r.protocols.map((p) => {
+    r.protocols.flatMap((p) => {
       const first = p.layer !== layer
       layer = p.layer
-      return [first ? p.layer : "", p.name, num(p.packets), num(size(p.bytes)), bar(p.packets / r.packets)]
+      const row = [
+        el("td", { class: "layer" }, first ? p.layer : ""),
+        p.name,
+        num(p.packets),
+        num(size(p.bytes)),
+        bar(p.packets / r.packets),
+      ]
+      if (!first) return [row]
+      const group = el("tr", { class: "group" }, el("th", { colspan: 5, scope: "rowgroup" }, p.layer))
+      return [group, row]
     }),
   )
 }
@@ -97,6 +107,7 @@ function talkers(r) {
         num(size(t.received.bytes)),
         bar(total(t) / most),
       ]),
+    [0],
   )
 }
 
@@ -114,6 +125,7 @@ function flows(r) {
         el("td", { class: "wrap" }, what(f)),
         el("td", { class: "wrap" }, f.tcp && tcpNotes(f.tcp)),
       ]),
+    [0, 1],
   )
 }
 
@@ -153,18 +165,27 @@ function dns(r, start) {
         el("td", { class: "wrap" }, d.answers.join(", ")),
         num(d.latency_us != null ? `${(d.latency_us / 1000).toFixed(1)} ms` : ""),
       ]),
+    [3],
   )
 }
 
-function table(headings, rows) {
+// `lead` names the columns that head each row when a phone stacks the table:
+// the lead cells go on the first line, the rest follow with their headings.
+function table(headings, rows, lead) {
   // A column of numbers gets a right-aligned heading too.
-  const numeric = (i) => rows[0]?.[i]?.classList?.contains("num")
+  const numeric = (i) => rows.find(Array.isArray)?.[i]?.classList?.contains("num")
+  const cell = (c, i) => {
+    const td = c instanceof Node && c.tagName === "TD" ? c : el("td", {}, c)
+    if (lead?.includes(i)) td.classList.add("lead")
+    else if (headings[i]) td.dataset.label = headings[i]
+    return td
+  }
   return el(
     "div",
     { class: "scroll" },
     el(
       "table",
-      {},
+      lead ? { class: "stack" } : {},
       el(
         "thead",
         {},
@@ -177,13 +198,7 @@ function table(headings, rows) {
       el(
         "tbody",
         {},
-        rows.map((cells) =>
-          el(
-            "tr",
-            {},
-            cells.map((c) => (c instanceof Node && c.tagName === "TD" ? c : el("td", {}, c))),
-          ),
-        ),
+        rows.map((cells) => (Array.isArray(cells) ? el("tr", {}, cells.map(cell)) : cells)),
       ),
     ),
   )
