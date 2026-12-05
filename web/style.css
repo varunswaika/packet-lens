@@ -23,6 +23,12 @@ main {
   padding: var(--site-space-5) var(--site-space-5) var(--site-space-6);
 }
 
+@media (max-width: 30rem) {
+  main {
+    padding-inline: var(--site-space-4);
+  }
+}
+
 h1,
 h2,
 h3 {
