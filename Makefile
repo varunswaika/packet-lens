@@ -22,7 +22,7 @@ web:
 	cp $(WASM) web/packet_lens.wasm
 	cp tests/fixtures/sample.pcap web/sample.pcap
 
-serve: web
+dev: web
 	python3 -m http.server -d web 8000
 
 # Needs uv. Rewrites the captures in tests/fixtures.
@@ -38,4 +38,4 @@ bench: build
 	hyperfine -N --warmup 2 --export-markdown target/bench-big.md "$(BIN) target/bench.pcap"
 	cat target/bench-start.md target/bench-big.md > target/bench.md
 
-.PHONY: build check lint web serve fixtures bench
+.PHONY: dev build check lint web fixtures bench
