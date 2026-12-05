@@ -5,24 +5,25 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'"
+      content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' https://varunswaika.github.io; font-src 'self' https://varunswaika.github.io"
     />
+    <meta name="description" content="Protocols, flows, TLS server names and DNS from a pcap or pcapng file, read in the browser." />
     <title>packet-lens</title>
+    <!-- The pixel look's tokens and fonts (varun-ui's shell). On the site the frame gets the same tokens from /frame.css. -->
+    <link rel="stylesheet" href="https://varunswaika.github.io/varun-ui/shell/shell.css" />
     <link rel="stylesheet" href="style.css" />
     <script type="module" src="app.js"></script>
   </head>
   <body>
     <main>
       <h1>packet-lens</h1>
-      <p class="lede">
-        Drop a pcap or pcapng file to see its protocols, top talkers, flows, TLS server names and DNS queries.
-        The file is read in this tab and never leaves it.
-      </p>
-      <div class="drop">
-        <label class="button">Choose a capture <input id="file" type="file" accept=".pcap,.pcapng,.cap" /></label>
-        <button id="sample" type="button" class="link">or try a sample</button>
+      <p class="lede">Protocols, flows, TLS server names and DNS from a pcap or pcapng file. The file is read in this tab and never leaves it.</p>
+      <div class="actions">
+        <label class="px-key pk-btn">Use your own capture <input id="file" type="file" accept=".pcap,.pcapng,.cap" /></label>
+        <span class="hint">or drop a file on this page</span>
+        <button id="sample" type="button" class="link" hidden>Back to the sample</button>
       </div>
-      <div id="results"></div>
+      <div id="results" aria-live="polite"></div>
     </main>
   </body>
 </html>

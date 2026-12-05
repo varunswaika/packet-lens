@@ -1,142 +1,146 @@
-:root {
-  --ink: #1d2126;
-  --quiet: #68707a;
-  --line: #e3e6ea;
-  --page: #fbfbfa;
-  --accent: #2f6f8f;
-  --accent-soft: #d6e6ee;
-  --warn: #a4501b;
-  color-scheme: light dark;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --ink: #e4e6e9;
-    --quiet: #99a1ab;
-    --line: #2d3238;
-    --page: #16191c;
-    --accent: #7fb6d1;
-    --accent-soft: #24414f;
-    --warn: #e2995f;
-  }
-}
+/* The pixel look, from varun-ui's shared tokens only (--site-*, --px-*,
+   --pk-*): shell.css gives them on the page's own address, and the site's
+   frame gives the same names. No colour, size or font is set here. */
 
 * {
   box-sizing: border-box;
 }
 
-body {
-  margin: 0;
-  background: var(--page);
-  color: var(--ink);
-  font:
-    15px / 1.5 system-ui,
-    -apple-system,
-    "Segoe UI",
-    sans-serif;
+html {
+  background: var(--site-color-bg);
 }
 
+body {
+  margin: 0;
+  color: var(--site-color-fg);
+  font: var(--site-step-0) / var(--site-leading-body) var(--site-font-body);
+}
+
+/* Grows with its content, so the site's frame can fit it. */
 main {
-  max-width: 1120px;
+  max-width: 64rem;
   margin: 0 auto;
-  padding: 40px 24px 80px;
+  padding: var(--site-space-5) var(--site-space-5) var(--site-space-6);
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--site-font-heading, var(--site-font-pixel));
+  font-weight: var(--site-weight-normal);
+  line-height: var(--site-leading-tight);
+  font-variant-ligatures: none;
 }
 
 h1 {
+  margin: 0 0 var(--site-space-2);
+  font-size: var(--site-step-heading);
+}
+
+h2 {
   margin: 0;
-  font-size: 22px;
-  letter-spacing: -0.01em;
+  font-size: var(--site-step-item);
+}
+
+h3 {
+  margin: var(--site-space-5) 0 var(--site-space-2);
+  font-size: var(--site-step-0);
 }
 
 .lede {
-  max-width: 62ch;
-  margin: 6px 0 20px;
-  color: var(--quiet);
+  max-width: var(--site-measure);
+  margin: 0 0 var(--site-space-4);
 }
 
-.drop {
+.actions {
   display: flex;
-  gap: 16px;
+  flex-wrap: wrap;
+  gap: var(--site-space-2) var(--site-space-4);
   align-items: center;
-  padding: 28px;
-  border: 1.5px dashed var(--line);
-  border-radius: 10px;
 }
 
-body.dragging .drop {
-  border-color: var(--accent);
-  background: var(--accent-soft);
+.actions label {
+  position: relative;
 }
 
-body.loaded .drop {
-  padding: 12px 16px;
+.actions label:focus-within {
+  outline: var(--site-focus-width) solid var(--site-color-focus);
+  outline-offset: var(--site-focus-offset);
 }
 
-.button {
-  padding: 7px 14px;
-  border-radius: 6px;
-  background: var(--accent);
-  color: var(--page);
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.button:focus-within {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-}
-
-.button input {
+.actions input {
   position: absolute;
+  inset: 0;
   width: 1px;
   height: 1px;
   opacity: 0;
+}
+
+.hint,
+.quiet,
+th {
+  color: var(--site-color-muted);
+}
+
+.hint {
+  font-size: var(--site-step--1);
+}
+
+body.dragging main {
+  background: var(--px-butter);
+  outline: var(--px-u) dashed var(--px-frame-line);
+  outline-offset: calc(-1 * var(--px-u));
 }
 
 .link {
   padding: 0;
   border: 0;
   background: none;
-  color: var(--accent);
+  color: var(--site-color-link);
   font: inherit;
+  font-size: var(--site-step--1);
   cursor: pointer;
   text-decoration: underline;
-  text-underline-offset: 3px;
+  text-decoration-color: var(--site-color-link-line);
+  text-decoration-thickness: var(--site-underline-width);
+  text-underline-offset: var(--site-underline-offset);
 }
 
+/* What is shown: the file's name and its one-line summary, under a rule. */
 .summary {
-  margin: 32px 0 8px;
-}
-
-.summary h2 {
-  margin: 0;
-  font-size: 18px;
+  margin-top: var(--site-space-5);
+  padding-top: var(--site-space-4);
+  border-top: var(--px-u) solid var(--site-color-rule);
 }
 
 .summary p {
-  margin: 2px 0 0;
-}
-
-section {
-  margin-top: 28px;
-}
-
-h3 {
-  margin: 0 0 8px;
-  font-size: 15px;
-}
-
-.quiet,
-th {
-  color: var(--quiet);
-  font-weight: 400;
+  margin: var(--site-space-1) 0 0;
+  font-variant-numeric: lining-nums tabular-nums;
 }
 
 .warn,
 .error {
-  color: var(--warn);
+  color: var(--site-mean-against);
 }
 
+.names {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--site-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.names li {
+  padding: 0 var(--site-space-2);
+  font-size: var(--site-step--1);
+  background: var(--px-blue-soft);
+  box-shadow: inset 0 0 0 var(--site-rule-width) var(--px-blue-mid);
+}
+
+/* Tables: data in lining figures, hairline rules, labels in the pixel face.
+   A wide table scrolls sideways on a phone, never the page. */
 .scroll {
   overflow-x: auto;
 }
@@ -144,45 +148,58 @@ th {
 table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 14px;
+  font-size: var(--site-step--1);
+  line-height: var(--site-leading-tight);
+  font-variant-numeric: lining-nums tabular-nums;
 }
 
 th,
 td {
-  padding: 5px 14px 5px 0;
-  border-bottom: 1px solid var(--line);
+  padding: var(--site-space-1) var(--site-space-3) var(--site-space-1) 0;
+  border-bottom: var(--site-rule-width) solid var(--site-color-rule);
   text-align: left;
   white-space: nowrap;
 }
 
 th {
-  font-size: 13px;
+  font-family: var(--site-font-pixel);
+  font-weight: var(--site-weight-normal);
+  border-bottom-width: var(--px-u);
+}
+
+td.wrap {
+  min-width: 7rem;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+th:last-child,
+td:last-child {
+  padding-right: 0;
 }
 
 th.num,
 td.num {
   text-align: right;
-  font-variant-numeric: tabular-nums;
 }
 
 td.bar {
   width: 22%;
-  min-width: 120px;
+  min-width: 6rem;
 }
 
 .fill {
   display: block;
-  height: 8px;
-  border-radius: 4px;
-  background: var(--accent);
-  opacity: 0.75;
+  height: calc(3 * var(--px-u));
+  background: var(--px-sunflower);
+  box-shadow: 0 var(--px-u) 0 0 var(--px-frame-drop);
 }
 
 code {
-  font:
-    13px ui-monospace,
-    "SF Mono",
-    Menlo,
-    Consolas,
-    monospace;
+  font-family: var(--site-font-mono);
+  font-size: 0.85em;
+}
+
+::selection {
+  background: var(--site-color-selection);
 }

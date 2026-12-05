@@ -11,24 +11,25 @@ const lens = fetch("packet_lens.wasm")
   })
   .then(loadLens)
 
-async function open(name, bytes) {
+async function open(name, bytes, sample = false) {
   const results = $("#results")
-  results.replaceChildren(el("p", { class: "note" }, `Reading ${name}…`))
+  results.replaceChildren(el("p", { class: "quiet" }, `Reading ${name}…`))
   try {
     const analyse = await lens
     const started = performance.now()
     const report = analyse(new Uint8Array(bytes))
     const took = performance.now() - started
-    results.replaceChildren(...render(report, name, took))
-    document.body.classList.add("loaded")
+    results.replaceChildren(...render(report, name, took, sample))
   } catch (e) {
     results.replaceChildren(el("p", { class: "error" }, `${name}: ${e.message}`))
   }
+  $("#sample").hidden = sample
 }
 
-function render(r, name, took) {
+function render(r, name, took, sample) {
   const span = r.start_us != null ? seconds(r.end_us - r.start_us) : "no timestamps"
   const start = r.start_us ?? 0
+  const names = [...new Set(r.flows.filter((f) => f.sni).map((f) => f.sni))]
   return [
     el(
       "header",
@@ -37,16 +38,26 @@ function render(r, name, took) {
       el(
         "p",
         {},
-        `${r.format} · ${count.format(r.packets)} packets · ${size(r.bytes)} · ${span}`,
-        el("span", { class: "quiet" }, ` · read in ${took.toFixed(0)} ms`),
+        sample && el("span", { class: "quiet" }, "The sample capture: "),
+        `${r.format}, ${count.format(r.packets)} packets, ${size(r.bytes)}, ${span}`,
+        el("span", { class: "quiet" }, `. Read in ${took.toFixed(0)} ms.`),
       ),
       r.error && el("p", { class: "error" }, `Stopped early: ${r.error}`),
     ),
     section("Protocols", r.protocols.length, protocols(r)),
-    section("Top talkers", r.talker_count, talkers(r)),
     section("Flows", r.flow_count, flows(r), "biggest first"),
+    section("TLS server names", names.length, serverNames(names)),
     section("DNS queries", r.dns_count, dns(r, start)),
+    section("Top talkers", r.talker_count, talkers(r)),
   ]
+}
+
+function serverNames(names) {
+  return el(
+    "ul",
+    { class: "names" },
+    names.slice(0, ROWS).map((n) => el("li", {}, el("code", {}, n))),
+  )
 }
 
 function section(title, total, table, note) {
@@ -55,7 +66,7 @@ function section(title, total, table, note) {
   return el(
     "section",
     {},
-    el("h3", {}, title, parts.length > 0 && el("span", { class: "quiet" }, ` · ${parts.join(", ")}`)),
+    el("h3", {}, title, parts.length > 0 && el("span", { class: "quiet" }, `, ${parts.join(", ")}`)),
     total === 0 ? el("p", { class: "quiet" }, "None in this capture.") : table,
   )
 }
@@ -91,25 +102,26 @@ function talkers(r) {
 
 function flows(r) {
   return table(
-    ["", "Client", "Server", "Packets", "Bytes", "Time", "What", "TCP"],
+    ["Client", "Server", "Packets", "Bytes", "Time", "What", "TCP"],
     r.flows
       .slice(0, ROWS)
       .map((f) => [
-        f.protocol,
         el("code", {}, endpoint(f.client, f.client_port, f.protocol)),
         el("code", {}, endpoint(f.server, f.server_port, f.protocol)),
         num(f.to_server.packets + f.to_client.packets),
         num(size(f.to_server.bytes + f.to_client.bytes)),
         num(seconds(f.end_us - f.start_us)),
-        what(f),
-        f.tcp && tcpNotes(f.tcp),
+        el("td", { class: "wrap" }, what(f)),
+        el("td", { class: "wrap" }, f.tcp && tcpNotes(f.tcp)),
       ]),
   )
 }
 
+// The transport, then what runs over it and the TLS server name.
 function what(f) {
-  if (f.sni) return el("span", {}, `${f.app} `, el("strong", {}, f.sni))
-  return f.app ?? ""
+  const over = [f.protocol, f.app].filter(Boolean).join(", ")
+  if (f.sni) return el("span", {}, `${over} `, el("strong", {}, f.sni))
+  return over
 }
 
 function tcpNotes(tcp) {
@@ -138,7 +150,7 @@ function dns(r, start) {
         d.kind,
         el("code", {}, d.name),
         el("span", { class: d.rcode === "NOERROR" ? "" : "warn" }, d.rcode ?? "no reply"),
-        d.answers.join(", "),
+        el("td", { class: "wrap" }, d.answers.join(", ")),
         num(d.latency_us != null ? `${(d.latency_us / 1000).toFixed(1)} ms` : ""),
       ]),
   )
@@ -223,12 +235,16 @@ function openFile(file) {
   if (file) file.arrayBuffer().then((bytes) => open(file.name, bytes))
 }
 
-$("#file").addEventListener("change", (e) => openFile(e.target.files[0]))
-$("#sample").addEventListener("click", async () => {
+async function openSample() {
   const r = await fetch("sample.pcap")
-  if (r.ok) open("sample.pcap", await r.arrayBuffer())
+  if (r.ok) open("sample.pcap", await r.arrayBuffer(), true)
   else $("#results").replaceChildren(el("p", { class: "error" }, "sample.pcap is missing: run `make web` first"))
-})
+}
+
+$("#file").addEventListener("change", (e) => openFile(e.target.files[0]))
+$("#sample").addEventListener("click", openSample)
+// The page opens on a result: the sample capture, read as soon as it loads.
+openSample()
 document.addEventListener("dragover", (e) => {
   e.preventDefault()
   document.body.classList.add("dragging")
