@@ -1,8 +1,8 @@
-<p align="center"><img src="https://raw.githubusercontent.com/varunswaika/packet-lens/main/docs/banner.png" alt="Pixel art: a magnifying glass over packets on a wire shows their layers, beside a chart of top talkers" width="100%"></p>
-
 # packet-lens
 
-Reads a pcap or pcapng capture and sums up what is in it: protocols, top talkers, flows with TCP reassembly, TLS server names and DNS. One small Rust binary, with no Wireshark or libpcap. The same code runs in [a web page](https://varunswaika.github.io/packet-lens/) where the file never leaves the browser.
+Reads a pcap or pcapng capture and sums up what is in it: protocols, top talkers, flows with TCP reassembly, TLS server names and DNS. One small Rust binary, with no Wireshark or libpcap.
+
+![Pixel art: a magnifying glass over packets on a wire shows their layers, beside a chart of top talkers](https://raw.githubusercontent.com/varunswaika/packet-lens/main/docs/banner.png)
 
 ## Install
 
@@ -23,6 +23,8 @@ packet-lens capture.pcapng --json   # the full report
 
 A cut or damaged file gives what could be read and where it stopped.
 
+The same code runs in [a web page](https://varunswaika.github.io/packet-lens/) where the file never leaves the browser.
+
 ## Speed
 
 hyperfine on a GitHub ubuntu-24.04 runner, 28 November 2026 (`make bench`, or the Bench workflow):
@@ -41,6 +43,9 @@ The 100 MB capture repeats the test captures with new ports, so each copy is new
 make build    # target/release/packet-lens
 make check    # Rust tests, then the wasm module in node
 make lint     # rustfmt, clippy, Biome and ruff
+make dev      # the web page at http://localhost:8000
 ```
 
-CI also compares the report with tshark on the test captures. Releases: [CHANGELOG.md](https://github.com/varunswaika/packet-lens/blob/main/CHANGELOG.md). Status: [STATUS.md](https://github.com/varunswaika/packet-lens/blob/main/STATUS.md). MIT licence.
+CI also compares the report with tshark on the test captures.
+
+Status: [STATUS.md](https://github.com/varunswaika/packet-lens/blob/main/STATUS.md). Releases: [CHANGELOG.md](https://github.com/varunswaika/packet-lens/blob/main/CHANGELOG.md). MIT licence.
