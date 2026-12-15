@@ -39,9 +39,11 @@ The 100 MB capture repeats the test captures with new ports, so each copy is new
 
 ## Build and test
 
+You need Rust with the `wasm32-unknown-unknown` target, Node 24 and Python 3.
+
 ```sh
 make build    # target/release/packet-lens
-make check    # Rust tests, then the wasm module in node
+make check    # builds the wasm module, then runs the Rust and web tests
 make lint     # rustfmt, clippy, Biome and ruff
 make dev      # the web page at http://localhost:8000
 ```
